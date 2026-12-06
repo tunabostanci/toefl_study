@@ -27,6 +27,16 @@ class Progress {
       this.wrongCount = 0});
 }
 
+class Writing {
+  final int id;
+  final int promptIndex;
+  final String text;
+  final int words;
+  final DateTime createdAt;
+  const Writing(
+      this.id, this.promptIndex, this.text, this.words, this.createdAt);
+}
+
 class AuthException implements Exception {
   final String message;
   AuthException(this.message);
@@ -44,9 +54,13 @@ class AppDb {
     final dir = await getDatabasesPath();
     _db = await openDatabase(
       p.join(dir, 'gunluk_sinav.db'),
-      version: 1,
+      version: 2,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
+      onUpgrade: (db, oldV, newV) async {
+        if (oldV < 2) await _createWritings(db);
+      },
       onCreate: (db, v) async {
+        await _createWritings(db);
         await db.execute('''
           CREATE TABLE users(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -83,6 +97,16 @@ class AppDb {
       },
     );
   }
+
+  static Future<void> _createWritings(Database db) => db.execute('''
+          CREATE TABLE writings(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            prompt_index INTEGER NOT NULL,
+            body TEXT NOT NULL,
+            word_count INTEGER NOT NULL,
+            created_at TEXT NOT NULL
+          )''');
 
   // ---------- Parola ----------
   static String _newSalt() {
@@ -217,4 +241,37 @@ class AppDb {
         {'user_id': userId, 'day': day, 'score': percent, 'total': total},
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
+
+  // ---------- Yazılar ----------
+  Future<int> saveWriting(
+          int userId, int promptIndex, String body, int words) =>
+      _db.insert('writings', {
+        'user_id': userId,
+        'prompt_index': promptIndex,
+        'body': body,
+        'word_count': words,
+        'created_at': DateTime.now().toIso8601String(),
+      });
+
+  Future<void> updateWriting(int id, String body, int words) => _db.update(
+      'writings', {'body': body, 'word_count': words},
+      where: 'id = ?', whereArgs: [id]);
+
+  Future<List<Writing>> loadWritings(int userId) async {
+    final rows = await _db.query('writings',
+        where: 'user_id = ?', whereArgs: [userId], orderBy: 'id DESC');
+    return [
+      for (final r in rows)
+        Writing(
+          r['id'] as int,
+          r['prompt_index'] as int,
+          r['body'] as String,
+          r['word_count'] as int,
+          DateTime.parse(r['created_at'] as String),
+        ),
+    ];
+  }
+
+  Future<void> deleteWriting(int id) =>
+      _db.delete('writings', where: 'id = ?', whereArgs: [id]);
 }

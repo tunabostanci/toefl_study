@@ -160,7 +160,10 @@ class QuizBuilder {
 
   static List<Question> mistakes() {
     final b = QuizBuilder();
-    return b.shuffled(AppState.I.wrongKeys).take(15).map(b.fromKey).toList();
+    final keys = AppState.I.wrongKeys
+        .where((k) => k.startsWith('v') || k.startsWith('g'))
+        .toList();
+    return b.shuffled(keys).take(15).map(b.fromKey).toList();
   }
 
   static List<Question> retry(List<Question> qs) {

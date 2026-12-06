@@ -4,6 +4,7 @@ import '../colors.dart';
 import '../data/content.dart';
 import '../logic/app_state.dart';
 import '../logic/quiz.dart';
+import 'practice_tab.dart';
 import 'quiz_screen.dart';
 
 const _months = [
@@ -27,6 +28,7 @@ class _HomeShellState extends State<HomeShell> {
       TodayTab(onGo: (t) => setState(() => tab = t)),
       const WordsTab(),
       const GrammarTab(),
+      const PracticeTab(),
       const ListTab(),
     ];
     return Scaffold(
@@ -47,6 +49,10 @@ class _HomeShellState extends State<HomeShell> {
               icon: Icon(Icons.spellcheck_outlined),
               selectedIcon: Icon(Icons.spellcheck),
               label: 'Gramer'),
+          NavigationDestination(
+              icon: Icon(Icons.edit_note_outlined),
+              selectedIcon: Icon(Icons.edit_note),
+              label: 'Pratik'),
           NavigationDestination(
               icon: Icon(Icons.list_alt_outlined),
               selectedIcon: Icon(Icons.list_alt),
@@ -214,8 +220,8 @@ class TodayTab extends StatelessWidget {
                         ? null
                         : () => openQuiz(
                             context, QuizBuilder.mistakes(), 'Hatalarım')),
-                _Mode(Icons.list_alt, 'Kelime listesi', 'Ara, dinle, ilerle',
-                    () => onGo(3)),
+                _Mode(Icons.edit_note, 'Yazma ve pratik',
+                    'Eksik harf, cümle kur, yazma', () => onGo(3)),
               ],
             ),
           ],

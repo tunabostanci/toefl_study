@@ -93,8 +93,12 @@ class AppState extends ChangeNotifier {
 
   int boxOf(String key) => progress[key]?.box ?? 0;
 
-  List<String> get wrongKeys =>
-      progress.entries.where((e) => e.value.wrong).map((e) => e.key).toList();
+  /// Hatalarım ekranında tekrar edilebilen (kelime ve gramer) yanlışlar.
+  List<String> get wrongKeys => progress.entries
+      .where((e) =>
+          e.value.wrong && (e.key.startsWith('v') || e.key.startsWith('g')))
+      .map((e) => e.key)
+      .toList();
 
   int get learnedWords => progress.entries
       .where((e) => e.key.startsWith('v') && e.value.box >= 3)

@@ -33,14 +33,32 @@ class GrammarItem {
   String get correct => options[answer];
 }
 
+/// Yazma görevi: 0 = e-posta, 1 = akademik tartışma.
+class WritingPrompt {
+  final int index;
+  final int type;
+  final String title;
+  final String prompt;
+  final List<String> points; // e-postada maddeler, tartışmada öğrenci görüşleri
+
+  const WritingPrompt(
+      this.index, this.type, this.title, this.prompt, this.points);
+
+  bool get isEmail => type == 0;
+  int get minWords => isEmail ? 80 : 100;
+  int get minutes => 10;
+}
+
 /// Uygulamanın tüm içeriği (assets/data.json içinden yüklenir).
 class Content {
   final List<String> lessons;
   final List<Word> words;
   final List<String> topics;
   final List<GrammarItem> grammar;
+  final List<WritingPrompt> writing;
 
-  Content._(this.lessons, this.words, this.topics, this.grammar);
+  Content._(
+      this.lessons, this.words, this.topics, this.grammar, this.writing);
 
   static Content? _instance;
   static Content get I => _instance!;
@@ -74,6 +92,17 @@ class Content {
           gRaw[i][4] as int,
         ),
     ];
-    _instance = Content._(lessons, words, topics, grammar);
+    final wRaw = (j['W'] as List?) ?? const [];
+    final writing = <WritingPrompt>[
+      for (var i = 0; i < wRaw.length; i++)
+        WritingPrompt(
+          i,
+          wRaw[i][0] as int,
+          wRaw[i][1] as String,
+          wRaw[i][2] as String,
+          List<String>.from(wRaw[i][3] as List),
+        ),
+    ];
+    _instance = Content._(lessons, words, topics, grammar, writing);
   }
 }
